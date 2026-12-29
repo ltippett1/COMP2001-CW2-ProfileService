@@ -1,17 +1,19 @@
 from config import app
-from models import UserProfile
+from models import UserProfile, Activity, UserActivity
+
 
 with app.app_context():
     try:
-        users = UserProfile.query.all()
+        results = (
+            UserActivity.query
+            .join(UserProfile, UserActivity.UserID == UserProfile.UserID)
+            .join(Activity, UserActivity.ActivityID == Activity.ActivityID)
+            .with_entities(UserProfile.Username, Activity.ActivityName)
+            .all()
+        )
 
-        for user in users:
-            print(
-                user.UserID,
-                user.Username,
-                user.FirstName,
-                user.LastName
-            )
+        for username, activity_name in results:
+            print(username, "-", activity_name)
 
     except Exception as e:
-        print("Error retrieving users:", e)
+        print("Error retrieving activities:", e)

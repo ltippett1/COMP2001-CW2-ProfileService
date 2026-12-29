@@ -7,6 +7,30 @@ class Location(db.Model):
     LocationID = db.Column(db.Integer, primary_key=True)
     LocationName = db.Column(db.String(50), nullable=False, unique=True)
 
+class Activity(db.Model):
+    __tablename__ = "Activity"
+    __table_args__ = {"schema": "CW2"}
+
+    ActivityID = db.Column(db.Integer, primary_key=True)
+    ActivityName = db.Column(db.String(25), nullable=False)
+    ActivityDescription = db.Column(db.String(50), nullable=True)
+
+class UserActivity(db.Model):
+    __tablename__ = "User_Activity"
+    __table_args__ = {"schema": "CW2"}
+
+    UserID = db.Column(
+        db.Integer,
+        db.ForeignKey("CW2.User_Profile.UserID"),
+        primary_key=True
+    )
+
+    ActivityID = db.Column(
+        db.Integer,
+        db.ForeignKey("CW2.Activity.ActivityID"),
+        primary_key=True
+    )
+
 class UserProfile(db.Model):
     __tablename__ = "User_Profile"
     __table_args__ = {"schema": "CW2"}
