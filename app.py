@@ -1,16 +1,17 @@
-print("Starting database connection test")
-
-from sqlalchemy import text
-from config import app, db
+from config import app
+from models import UserProfile
 
 with app.app_context():
     try:
-        result = db.session.execute(
-            text("SELECT DB_NAME() AS DatabaseName")
-        )
+        users = UserProfile.query.all()
 
-        for row in result:
-            print("Connected to database:", row.DatabaseName)
+        for user in users:
+            print(
+                user.UserID,
+                user.Username,
+                user.FirstName,
+                user.LastName
+            )
 
     except Exception as e:
-        print("Database connection failed:", e)
+        print("Error retrieving users:", e)
