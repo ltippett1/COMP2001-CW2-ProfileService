@@ -40,8 +40,8 @@ class UserProfile(db.Model):
     FirstName = db.Column(db.String(20), nullable=True)
     LastName = db.Column(db.String(25), nullable=True)
     Bio = db.Column(db.String(125), nullable=True)
-    AccountCreated = db.Column(db.DateTime, nullable=False)
-    AccountUpdated = db.Column(db.DateTime, nullable=False)
+    AccountCreated = db.Column(db.DateTime, nullable=False, server_default=db.text("GETDATE()"))
+    AccountUpdated = db.Column(db.DateTime, nullable=False, server_default=db.text("GETDATE()"))
     Email = db.Column(db.String(50), nullable=True)
     LocationID = db.Column(
         db.Integer,
@@ -54,6 +54,7 @@ class UserProfileSchema(ma.SQLAlchemyAutoSchema):
         model = UserProfile
         load_instance = True
         sqla_session = db.session
+        include_fk = True
 
 user_profile_schema = UserProfileSchema()
 user_profiles_schema = UserProfileSchema(many=True)
