@@ -1,0 +1,153 @@
+openapi: 3.0.0
+
+info:
+  title: "COMP2001 ProfileService API"
+  description: "REST API for managing Trail Application user profiles"
+  version: "1.0.0"
+
+servers:
+  - url: "/api"
+
+components:
+  schemas:
+    UserProfile:
+      type: object
+      required:
+        - Username
+      properties:
+        Username:
+          type: string
+          maxLength: 50
+        FirstName:
+          type: string
+          maxLength: 20
+        LastName:
+          type: string
+          maxLength: 25
+        Bio:
+          type: string
+          maxLength: 125
+        Email:
+          type: string
+          maxLength: 50
+        LocationID:
+          type: integer
+
+    UserProfileUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        Username:
+          type: string
+          maxLength: 50
+        FirstName:
+          type: string
+          maxLength: 20
+        LastName:
+          type: string
+          maxLength: 25
+        Bio:
+          type: string
+          maxLength: 125
+        Email:
+          type: string
+          maxLength: 50
+        LocationID:
+          type: integer
+
+  parameters:
+    UserID:
+      name: UserID
+      in: path
+      required: true
+      description: "ID of the user profile"
+      schema:
+        type: integer
+
+paths:
+  /profiles:
+    get:
+      operationId: "profiles.read_all"
+      tags:
+        - "Profiles"
+      summary: "Read all user profiles"
+      responses:
+        "200":
+          description: "Successfully retrieved user profiles"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserProfile"
+
+    post:
+      operationId: "profiles.create"
+      tags:
+        - "Profiles"
+      summary: "Create a new user profile"
+      requestBody:
+        description: "Profile information for the new user"
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserProfile"
+      responses:
+        "201":
+          description: "Profile successfully created"
+        "400":
+          description: "Username is required"
+        "409":
+          description: "Username already exists"
+
+  /profiles/{UserID}:
+    get:
+      operationId: "profiles.read_one"
+      tags:
+        - "Profiles"
+      summary: "Read a specific user profile"
+      parameters:
+        - $ref: "#/components/parameters/UserID"
+      responses:
+        "200":
+          description: "Successfully retrieved user profile"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "404":
+          description: "User profile not found"
+
+    put:
+      operationId: "profiles.update"
+      tags:
+        - "Profiles"
+      summary: "Update a user profile"
+      parameters:
+        - $ref: "#/components/parameters/UserID"
+      requestBody:
+        description: "Updated profile information"
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserProfileUpdate"
+      responses:
+        "200":
+          description: "Profile successfully updated"
+        "404":
+          description: "User profile not found"
+
+    delete:
+      operationId: "profiles.delete"
+      tags:
+        - "Profiles"
+      summary: "Delete a user profile"
+      parameters:
+        - $ref: "#/components/parameters/UserID"
+      responses:
+        "200":
+          description: "Profile successfully deleted"
+        "404":
+          description: "User profile not found"
