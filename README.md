@@ -5,7 +5,7 @@ This projects shows how I added a RESTful ProfileService API for Trail Applicati
 The purpose of this project was to allow for user profiles to be created, retrieved, updated and deleted and also manage relationships between users, locations and activites by using a SQL Server database.
 To do this the API uses authentication and role-based authorisation to help control access.
 
-##Technologies Used
+## Technologies Used
 - Python
 - Flask
 - Connexion
@@ -16,7 +16,7 @@ To do this the API uses authentication and role-based authorisation to help cont
 - pyodbc
 - Docker
 
-##Database
+## Database
 The project uses a Microsoft SQL Server database and it has these tabkes:
 - CW2.User_Profiles
 - CW2.Location
