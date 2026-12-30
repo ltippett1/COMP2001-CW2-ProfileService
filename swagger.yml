@@ -49,9 +49,6 @@ components:
         Bio:
           type: string
           maxLength: 125
-        Email:
-          type: string
-          maxLength: 50
         LocationID:
           type: integer
 
@@ -87,6 +84,7 @@ paths:
         - "Profiles"
       summary: "Create a new user profile"
       requestBody:
+        x-body-name: profile
         description: "Profile information for the new user"
         required: true
         content:
@@ -127,6 +125,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/UserID"
       requestBody:
+        x-body-name: profile
         description: "Updated profile information"
         required: true
         content:

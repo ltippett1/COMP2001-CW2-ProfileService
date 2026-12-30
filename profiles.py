@@ -4,11 +4,29 @@ from config import db
 from models import UserProfile, UserActivity, user_profiles_schema, user_profile_schema
 from datetime import datetime, timezone
 
+from flask import g
+from authentication import require_authentication
+from authorization import check_profile_access
+
+@require_authentication
 def read_all():
+    current_user = UserProfile.query.filter(
+        UserProfile.Email == g.authenticated_email
+    ).one_or_none()
+
+    if current_user is None:
+        abort(403, "Authenticated user profile not found")
+
+    if current_user.Role != "Admin":
+        abort(403, "Administrator access required")
+
     users = UserProfile.query.all()
     return user_profiles_schema.dump(users)
 
+@require_authentication
 def read_one(UserID):
+    check_profile_access(g.authenticated_email, UserID)
+    
     user = UserProfile.query.filter(
         UserProfile.UserID == UserID
     ).one_or_none()
@@ -18,6 +36,7 @@ def read_one(UserID):
     else:
         abort(404, f"User with ID {UserID} not found")
 
+@require_authentication
 def create(profile):
     username = profile.get("Username")
 
@@ -28,21 +47,36 @@ def create(profile):
         UserProfile.Username == username
     ).one_or_none()
 
-    if existing_user is None:
-        new_user = user_profile_schema.load(
-            profile,
-            session=db.session
-        )
+    if existing_user is not None:
+        abort(409, f"User with the username {username} already exists")
 
-        db.session.add(new_user)
-        db.session.commit()
+    authenticated_email = g.authenticated_email
 
-        return user_profile_schema.dump(new_user), 201
+    existing_email = UserProfile.query.filter(
+        UserProfile.Email == authenticated_email
+    ).one_or_none()
 
-    else:
-        abort(409, f"User with username {username} already exists")
+    if existing_email is not None:
+        abort(409, "A profile already exists for this email")
 
+    profile["Email"] = authenticated_email
+
+    new_user = user_profile_schema.load(
+        profile,
+        session=db.session
+    )
+
+    new_user.Role = "User"
+
+    db.session.add(new_user)
+    db.session.commit()
+
+    return user_profile_schema.dump(new_user), 201
+
+@require_authentication
 def update(UserID, profile):
+    check_profile_access(g.authenticated_email, UserID)
+
     existing_user = UserProfile.query.filter(
         UserProfile.UserID == UserID
     ).one_or_none()
@@ -60,9 +94,6 @@ def update(UserID, profile):
         existing_user.Bio = profile.get(
             "Bio", existing_user.Bio
         )
-        existing_user.Email = profile.get(
-            "Email", existing_user.Email
-        )
         existing_user.LocationID = profile.get(
             "LocationID", existing_user.LocationID
         )
@@ -75,7 +106,10 @@ def update(UserID, profile):
     else:
         abort(404, f"User with ID {UserID} not found")
 
+@require_authentication
 def delete(UserID):
+    check_profile_access(g.authenticated_email, UserID)
+
     existing_user = UserProfile.query.filter(
         UserProfile.UserID == UserID
     ).one_or_none()

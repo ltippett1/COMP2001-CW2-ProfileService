@@ -43,6 +43,7 @@ class UserProfile(db.Model):
     AccountCreated = db.Column(db.DateTime, nullable=False, server_default=db.text("GETDATE()"))
     AccountUpdated = db.Column(db.DateTime, nullable=False, server_default=db.text("GETDATE()"))
     Email = db.Column(db.String(50), nullable=True)
+    Role = db.Column(db.String(10), nullable=False, server_default=db.text("'User'"))
     LocationID = db.Column(
         db.Integer,
         db.ForeignKey("CW2.Location.LocationID"),
@@ -55,6 +56,7 @@ class UserProfileSchema(ma.SQLAlchemyAutoSchema):
         load_instance = True
         sqla_session = db.session
         include_fk = True
+        dump_only = ("UserID", "Role", "AccountCreated", "AccountUpdated")
 
 user_profile_schema = UserProfileSchema()
 user_profiles_schema = UserProfileSchema(many=True)
