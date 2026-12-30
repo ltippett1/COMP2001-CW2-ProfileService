@@ -1,0 +1,10 @@
+connexion[flask,swagger-ui,uvicorn]==3.4.0
+Flask==3.1.3
+Flask-SQLAlchemy==3.1.1
+flask-marshmallow==1.6.0
+marshmallow==4.4.0
+marshmallow-sqlalchemy==1.6.0
+SQLAlchemy==2.1.10
+pyodbc==5.5.0
+python-dotenv==1.2.5
+requests==2.34.2

@@ -77,6 +77,19 @@ def create(profile):
 def update(UserID, profile):
     check_profile_access(g.authenticated_email, UserID)
 
+    allowed_fields = {
+        "Username",
+        "FirstName",
+        "LastName",
+        "Bio",
+        "LocationID"
+    }
+
+    invalid_fields = set(profile.keys()) - allowed_fields
+
+    if invalid_fields:
+        abort(400, "The request contains fields that can't be updated")
+
     existing_user = UserProfile.query.filter(
         UserProfile.UserID == UserID
     ).one_or_none()
