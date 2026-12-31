@@ -55,3 +55,12 @@ def require_authentication(func):
         return func(*args, **kwargs)
 
     return wrapper
+
+def basic_auth(username, password, required_scopes=None):
+    if authenticate_user(username, password):
+        return {
+            "active": True,
+            "sub": username
+        }
+
+    return None

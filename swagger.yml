@@ -8,7 +8,16 @@ info:
 servers:
   - url: "/api"
 
+security:
+  - basicAuth: []
+
 components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      x-basicInfoFunc: authentication.basic_auth
+
   schemas:
     UserProfile:
       type: object
@@ -78,6 +87,11 @@ paths:
                 items:
                   $ref: "#/components/schemas/UserProfile"
 
+        "401":
+          description: "Authentication credentials are missing or invalid"
+        "403":
+          description: "Admin access required"
+
     post:
       operationId: "profiles.create"
       tags:
@@ -95,9 +109,11 @@ paths:
         "201":
           description: "Profile successfully created"
         "400":
-          description: "Username is required"
+          description: "Invalid profile date or missing username"
+        "401":
+          description: "Authentication credentials are missing or invalid"
         "409":
-          description: "Username already exists"
+          description: "Username or email already exists"
 
   /profiles/{UserID}:
     get:
@@ -114,6 +130,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: "Authentication credentials are missing or invalid"
+        "403":
+          description: "You don't have permission to access this profile"
         "404":
           description: "User profile not found"
 
@@ -135,8 +155,16 @@ paths:
       responses:
         "200":
           description: "Profile successfully updated"
+        "400":
+          description: "Invalid profile data"
+        "401":
+          description: "Authentication credentials are missing or invalid"
+        "403":
+          description: "You don't have permission to update this profile"
         "404":
           description: "User profile not found"
+        "409":
+          description: "Username already exists"
 
     delete:
       operationId: "profiles.delete"
@@ -148,5 +176,9 @@ paths:
       responses:
         "200":
           description: "Profile successfully deleted"
+        "401":
+          description: "Authentication credentials are missing or invalid"
+        "403":
+          description: "You don't have permission to delete this profile"
         "404":
           description: "User profile not found"

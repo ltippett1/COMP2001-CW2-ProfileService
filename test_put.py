@@ -10,7 +10,7 @@ password = os.getenv("AUTH_PASSWORD")
 user_id = 2
 
 updated_profile = {
-    "Bio": "Testing authorised profile update"
+    "Username": "Grace Hopper"
 }
 
 if not email or not password:
@@ -25,7 +25,7 @@ else:
 
     print("Status code:", response.status_code)
 
-    if response.status_code == 403:
-        print("Access correctly denied")
+    if response.status_code == 409:
+        print("Duplictae username has been rejected")
     else:
         print("Unexpected response")

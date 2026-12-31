@@ -95,6 +95,19 @@ def update(UserID, profile):
     ).one_or_none()
 
     if existing_user:
+
+        #Check for duplicate usernames
+        new_username = profile.get("Username")
+
+        if new_username and new_username != existing_user.Username:
+            duplicate_user = UserProfile.query.filter(
+                UserProfile.Username == new_username,
+                UserProfile.UserID != UserID
+            ).one_or_none()
+
+            if duplicate_user is not None:
+                abort(409, "Username already exists")
+                
         existing_user.Username = profile.get(
             "Username", existing_user.Username
         )
